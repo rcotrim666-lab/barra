@@ -1,7 +1,7 @@
 // Service worker: guarda a app no telemóvel para abrir sem rede.
 // IMPORTANTE: sempre que mudares algum ficheiro da app, aumenta a VERSAO.
 // Sem isso, o telemóvel continua a usar os ficheiros antigos.
-const VERSAO = 4;
+const VERSAO = 5;
 const PREFIXO = 'barra-';
 const CACHE = PREFIXO + VERSAO;
 

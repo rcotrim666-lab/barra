@@ -17,6 +17,9 @@ function abrir(nome) {
   if (atual !== nome) {
     ECRAS[atual]?.sair?.();
     window.scrollTo(0, 0);
+    if (atual && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      ecra.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 140, easing: 'ease-out' });
+    }
   }
   atual = nome;
   for (const a of nav.children) {
