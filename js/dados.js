@@ -20,6 +20,8 @@ export const SKILLS = {
 };
 export const LASTROS = { nenhum: 'Sem lastro', mochila: 'Mochila', colete: 'Colete' };
 export const DESCANSOS_SERIE = [90, 105, 120];
+export const PESO_MIN = 20;
+export const PESO_MAX = 300;
 
 function vazio() {
   return {
@@ -32,6 +34,7 @@ function vazio() {
       lastro: { tipo: 'nenhum', kg: 0 },
     },
     registos: [],
+    pesos: {}, // { 'AAAA-MM-DD': kg }, um valor por dia
     treino: null, // treino de volume em curso
   };
 }
@@ -97,6 +100,11 @@ function lerTreino(t) {
     descanso: t.descanso ? { fim: lerTs(t.descanso.fim) } : null,
   };
 }
+function lerPesos(v) {
+  exigir(eObjeto(v), 'pesos inválidos');
+  return Object.fromEntries(Object.entries(v).map(([dia, kg]) =>
+    [lerDia(dia), numero(kg, PESO_MIN, PESO_MAX, 'peso')]));
+}
 // Devolve uma cópia limpa, só com os campos conhecidos. Lança erro se algo falhar.
 function validar(d) {
   exigir(eObjeto(d) && d.app === CHAVE, 'não é uma cópia desta app');
@@ -117,6 +125,8 @@ function validar(d) {
       lastro: lerLastro(d.config.lastro),
     },
     registos,
+    // Os dados anteriores à v2 da app não têm este campo.
+    pesos: Object.hasOwn(d, 'pesos') ? lerPesos(d.pesos) : {},
     treino: lerTreino(d.treino),
   };
 }
@@ -200,11 +210,13 @@ export const exportar = () => JSON.stringify(estado, null, 2);
 export function lerCopia(texto) {
   let dados;
   try { dados = JSON.parse(texto); } catch { throw new Error('não é um ficheiro JSON'); }
-  return validar(dados);
+  const novo = validar(dados);
+  return { novo, temPesos: Object.hasOwn(dados, 'pesos') };
 }
-export function substituir(novo) {
+// Uma cópia antiga, sem o campo "pesos", não apaga os pesos atuais.
+export function substituir({ novo, temPesos }) {
   const anterior = estado;
-  estado = novo;
+  estado = temPesos ? novo : { ...novo, pesos: anterior.pesos };
   if (guardar()) return true;
   estado = anterior;
   return false;

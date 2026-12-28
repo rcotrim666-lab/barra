@@ -2,7 +2,7 @@
 import {
   estado, guardar, registar, hoje, VARIANTES, SERIES, LASTROS, DESCANSOS_SERIE,
 } from './dados.js';
-import { h, avisar, janela, contador, formatarNumero } from './ui.js';
+import { h, avisar, janela, contador, opcoes, formatarNumero } from './ui.js';
 import { prepararSom, sinalFinal, ecraLigado, relogio } from './temporizador.js';
 
 const REPS = 10;
@@ -78,17 +78,6 @@ async function escolherLastro(atual) {
     { rotulo: 'Cancelar', valor: null },
   ]);
   return ok ? novo : null;
-}
-
-function opcoes(lista, escolhida, rotulo, aoEscolher) {
-  const botoes = lista.map(([valor, texto]) => h('button', {
-    type: 'button', 'aria-pressed': String(valor === escolhida),
-    onclick: (e) => {
-      botoes.forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
-      aoEscolher(valor);
-    },
-  }, texto));
-  return h('div', { classe: 'opcoes', role: 'group', 'aria-label': rotulo }, botoes);
 }
 
 function botaoLastro(ler, gravar) {

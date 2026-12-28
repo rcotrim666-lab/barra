@@ -66,7 +66,7 @@ nav {
 }
 nav a {
   flex: 1; max-width: 130px; height: var(--nav); display: grid; place-items: center;
-  color: var(--suave); text-decoration: none; font-size: 15px; font-weight: 650;
+  color: var(--suave); text-decoration: none; font-size: 14px; font-weight: 650;
   border-top: 4px solid transparent;
 }
 nav a[aria-current] { color: var(--amarelo); border-color: var(--amarelo); }
@@ -137,6 +137,30 @@ nav a[aria-current] { color: var(--amarelo); border-color: var(--amarelo); }
 }
 .skills span:last-child { flex: none; font-size: 15px; }
 input[type="checkbox"] { width: 28px; height: 28px; accent-color: var(--amarelo); }
+
+/* Peso */
+.media { text-align: right; font-size: 14px; color: var(--suave); }
+.media strong { display: block; color: var(--giz); font-size: 24px; line-height: 1.1; }
+.escolher-dia { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; }
+.escolher-dia input {
+  min-width: 0; min-height: 48px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--linha); background: transparent; font-weight: 650;
+}
+.evolucao { display: grid; gap: 12px; margin-top: 12px; }
+.leitura { color: var(--suave); }
+.leitura strong { color: var(--giz); }
+.grafico { display: block; width: 100%; touch-action: pan-y; }
+.grafico text { fill: var(--suave); font-size: 12px; }
+.grelha-y { stroke: var(--placa-alta); stroke-width: 1; }
+.guia { stroke: var(--linha); stroke-width: 1; stroke-dasharray: 3 3; }
+.grafico circle { fill: var(--giz); }
+.linha-media { fill: none; stroke: var(--amarelo); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.legenda { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--suave); }
+.chave-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--giz); }
+.chave-linha { width: 20px; height: 3px; border-radius: 2px; background: var(--amarelo); margin-left: 12px; }
+summary { min-height: 48px; display: flex; align-items: center; font-weight: 650; cursor: pointer; }
+summary::before { content: '+'; width: 24px; font-size: 22px; }
+[open] > summary::before { content: '−'; }
 
 /* Histórico */
 .mes { text-align: center; font-size: 22px; }

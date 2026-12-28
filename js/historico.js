@@ -10,6 +10,7 @@ let mes = null; // primeiro dia do mês visível
 let dia = null;
 const N = VARIANTES.length;
 
+const quantos = (n, nome) => `${n} ${nome}${n === 1 ? '' : 's'}`;
 const dataDe = (d) => new Date(d + 'T12:00:00');
 const porExtenso = (d) => dataDe(d).toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
 const maiuscula = (s) => s[0].toUpperCase() + s.slice(1);
@@ -26,7 +27,7 @@ export function mostrar(ecra) {
     h('h2', {}, maiuscula(porExtenso(dia))),
     listaDoDia(redesenhar),
     h('h2', {}, 'Cópia de segurança'),
-    h('p', { classe: 'suave' }, 'Os treinos só existem neste telemóvel. Exporta de vez em quando.'),
+    h('p', { classe: 'suave' }, 'Os treinos e os pesos só existem neste telemóvel. Exporta de vez em quando.'),
     h('div', { classe: 'par' },
       h('button', { type: 'button', classe: 'botao', onclick: descarregar }, 'Exportar'),
       h('button', { type: 'button', classe: 'botao', onclick: () => escolherFicheiro(redesenhar) }, 'Importar')));
@@ -40,7 +41,7 @@ function calendario(redesenhar) {
   const vazios = (mes.getDay() + 6) % 7; // a semana começa à segunda
   const nDias = new Date(ano, m + 1, 0).getDate();
   const dias = Array.from({ length: nDias }, (_, i) => diaDe(new Date(ano, m, i + 1)));
-  const quantos = dias.filter((d) => treinados.has(d)).length;
+  const nTreinados = dias.filter((d) => treinados.has(d)).length;
   const mudar = (n) => () => { mes = new Date(ano, m + n, 1); redesenhar(); };
 
   return h('section', {},
@@ -58,7 +59,7 @@ function calendario(redesenhar) {
         'aria-label': porExtenso(d) + (treinados.has(d) ? ', treinado' : ''),
         onclick: () => { dia = d; redesenhar(); },
       }, String(i + 1)))),
-    h('p', { classe: 'suave' }, quantos === 1 ? '1 dia treinado' : `${quantos} dias treinados`));
+    h('p', { classe: 'suave' }, nTreinados === 1 ? '1 dia treinado' : `${nTreinados} dias treinados`));
 }
 
 function descrever(r) {
@@ -115,20 +116,25 @@ function escolherFicheiro(redesenhar) {
       const ficheiro = campo.files[0];
       campo.remove();
       if (!ficheiro) return;
-      let novo;
-      try { novo = lerCopia(await ficheiro.text()); } catch (erro) {
+      let copia;
+      try { copia = lerCopia(await ficheiro.text()); } catch (erro) {
         await janela('Não foi possível importar',
           h('p', {}, `O ficheiro foi recusado: ${erro.message}. Os teus dados não mudaram.`),
           [{ rotulo: 'Fechar', valor: null }]);
         return;
       }
-      const ok = await janela('Substituir os dados atuais?',
-        h('p', {}, `Tens ${estado.registos.length} registos. A cópia tem ${novo.registos.length}. `
-          + 'Os atuais são apagados e trocados pelos da cópia.'), [
+      const contar = (e) => `${quantos(e.registos.length, 'registo')} e ${quantos(Object.keys(e.pesos).length, 'peso')}`;
+      const texto = copia.temPesos
+        ? `Tens ${contar(estado)}. A cópia tem ${contar(copia.novo)}. `
+          + 'Os atuais são apagados e trocados pelos da cópia.'
+        : `Tens ${contar(estado)}. A cópia tem ${quantos(copia.novo.registos.length, 'registo')} e é de uma versão `
+          + 'sem pesos. Os registos são trocados pelos da cópia. Os teus pesos atuais mantêm-se.';
+      const ok = await janela(copia.temPesos ? 'Substituir os dados atuais?' : 'Substituir os registos atuais?',
+        h('p', {}, texto), [
           { rotulo: 'Substituir', valor: true, classe: 'perigo' },
           { rotulo: 'Cancelar', valor: null },
         ]);
-      if (!ok || !substituir(novo)) return;
+      if (!ok || !substituir(copia)) return;
       avisar('Cópia importada');
       redesenhar();
     },

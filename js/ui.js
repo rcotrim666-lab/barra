@@ -50,12 +50,12 @@ export function janela(titulo, conteudo, opcoes) {
 export const formatarNumero = (n) => String(n).replace('.', ',');
 
 // Campo numérico com − e +. Aceita vírgula ou ponto nos decimais.
-export function contador({ rotulo, valor, min = 0, max = 999, passo = 1, decimal = false, aoMudar }) {
+export function contador({ rotulo, valor, min = 0, max = 999, passo = 1, decimal = false, casas = 2, aoMudar }) {
   let atual = valor;
   const mostrar = () => { campo.value = formatarNumero(atual); };
   const mudar = (n) => {
-    if (!decimal) n = Math.round(n);
-    atual = Math.min(max, Math.max(min, Math.round(n * 100) / 100));
+    const escala = decimal ? 10 ** casas : 1;
+    atual = Math.min(max, Math.max(min, Math.round(n * escala) / escala));
     aoMudar(atual);
   };
   const campo = h('input', {
@@ -76,6 +76,18 @@ export function contador({ rotulo, valor, min = 0, max = 999, passo = 1, decimal
   }, sinal);
   mostrar();
   return h('div', { classe: 'contador' }, botao('−', 'Diminuir'), campo, botao('+', 'Aumentar'));
+}
+
+// Grupo de botões em que só um fica escolhido. `lista` é [[valor, texto]].
+export function opcoes(lista, escolhida, rotulo, aoEscolher) {
+  const botoes = lista.map(([valor, texto]) => h('button', {
+    type: 'button', 'aria-pressed': String(valor === escolhida),
+    onclick: (e) => {
+      botoes.forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
+      aoEscolher(valor);
+    },
+  }, texto));
+  return h('div', { classe: 'opcoes', role: 'group', 'aria-label': rotulo }, botoes);
 }
 
 // Riscos de giz, em grupos de cinco: um por cada série feita.

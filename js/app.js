@@ -4,9 +4,10 @@ import { avisar } from './ui.js';
 import * as gtg from './gtg.js';
 import * as volume from './volume.js';
 import * as skills from './skills.js';
+import * as peso from './peso.js';
 import * as historico from './historico.js';
 
-const ECRAS = { gtg, volume, skills, historico };
+const ECRAS = { gtg, volume, skills, peso, historico };
 const ecra = document.getElementById('ecra');
 const nav = document.getElementById('nav');
 let atual = null;
