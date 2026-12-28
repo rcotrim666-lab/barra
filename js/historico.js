@@ -1,14 +1,14 @@
 // Calendário, registos por dia e cópia de segurança.
 import {
-  estado, EXERCICIOS, VARIANTES, LASTROS, SKILLS, hoje, diaDe, registosDoDia,
+  estado, EXERCICIOS, SKILLS, hoje, diaDe, registosDoDia,
   apagarRegisto, exportar, lerCopia, substituir,
 } from './dados.js';
-import { h, avisar, janela, formatarNumero } from './ui.js';
+import { h, avisar, janela } from './ui.js';
+import { lerTreinoFeito, totalItem, totalTreino, textoTotal, textoSeries } from './carga.js';
 import { tempoSkill } from './temporizador.js';
 
 let mes = null; // primeiro dia do mês visível
 let dia = null;
-const N = VARIANTES.length;
 
 const quantos = (n, nome) => `${n} ${nome}${n === 1 ? '' : 's'}`;
 const dataDe = (d) => new Date(d + 'T12:00:00');
@@ -65,16 +65,15 @@ function calendario(redesenhar) {
 function descrever(r) {
   if (r.tipo === 'gtg') return [`+${r.qtd} ${EXERCICIOS[r.exercicio].nome}`];
   if (r.tipo === 'skill') return [`${SKILLS[r.skill]}: ${tempoSkill(r.seg)}`];
-  const linhas = [`Treino de volume: ${r.feitas.reduce((s, f) => s + f.reps, 0)} repetições`];
-  for (let i = 0; i < r.feitas.length; i += N) {
-    const serie = r.feitas.slice(i, i + N);
-    const lastros = [...new Set(serie.map((f) => f.lastro)
-      .filter((l) => l.tipo !== 'nenhum')
-      .map((l) => `${LASTROS[l.tipo].toLowerCase()} ${formatarNumero(l.kg)} kg`))];
-    linhas.push(`Série ${i / N + 1}: ${serie.map((f) => f.reps).join(' · ')}`
-      + (lastros.length ? ` (${lastros.join(', ')})` : ''));
-  }
-  return linhas;
+  const { nome, itens } = lerTreinoFeito(r);
+  const total = textoTotal(totalTreino(itens, r.dia));
+  return [total ? `${nome}: ${total}` : nome, ...itens.map((item) => linhaExercicio(item, r.dia))];
+}
+export function linhaExercicio(item, dia) {
+  const total = textoTotal(totalItem(item, dia));
+  return h('div', { classe: 'exercicio-feito' },
+    h('span', {}, item.nome, item.seguido ? h('small', {}, 'Set seguido') : null),
+    h('span', {}, textoSeries(item), total ? h('strong', {}, total) : null));
 }
 
 function listaDoDia(redesenhar) {
@@ -123,14 +122,24 @@ function escolherFicheiro(redesenhar) {
           [{ rotulo: 'Fechar', valor: null }]);
         return;
       }
-      const contar = (e) => `${quantos(e.registos.length, 'registo')} e ${quantos(Object.keys(e.pesos).length, 'peso')}`;
-      const texto = copia.temPesos
-        ? `Tens ${contar(estado)}. A cópia tem ${contar(copia.novo)}. `
-          + 'Os atuais são apagados e trocados pelos da cópia.'
-        : `Tens ${contar(estado)}. A cópia tem ${quantos(copia.novo.registos.length, 'registo')} e é de uma versão `
-          + 'sem pesos. Os registos são trocados pelos da cópia. Os teus pesos atuais mantêm-se.';
-      const ok = await janela(copia.temPesos ? 'Substituir os dados atuais?' : 'Substituir os registos atuais?',
-        h('p', {}, texto), [
+      const { novo, temPesos, temModelos } = copia;
+      const contar = (e, pesos, modelos) => [
+        quantos(e.registos.length, 'registo'),
+        pesos && quantos(Object.keys(e.pesos).length, 'peso'),
+        modelos && quantos(e.modelos.length, 'modelo'),
+      ].filter(Boolean).join(', ');
+      const mantem = [
+        !temPesos && 'pesos',
+        !temModelos && 'modelos, exercícios e percentagens',
+      ].filter(Boolean).join(', ');
+      const texto = [
+        `Tens: ${contar(estado, true, true)}.`,
+        `A cópia tem: ${contar(novo, temPesos, temModelos)}.`,
+        mantem ? 'Os registos são trocados pelos da cópia.' : 'Os atuais são apagados e trocados pelos da cópia.',
+      ].join(' ');
+      const ok = await janela(mantem ? 'Substituir os registos atuais?' : 'Substituir os dados atuais?',
+        h('div', {}, h('p', {}, texto),
+          mantem ? h('p', {}, `É uma cópia de uma versão anterior. Mantêm-se os teus ${mantem} atuais.`) : null), [
           { rotulo: 'Substituir', valor: true, classe: 'perigo' },
           { rotulo: 'Cancelar', valor: null },
         ]);

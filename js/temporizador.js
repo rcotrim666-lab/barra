@@ -51,10 +51,6 @@ async function atualizarEcra() {
 // O Android liberta o bloqueio quando se sai da app: pede-se de novo ao voltar.
 document.addEventListener('visibilitychange', atualizarEcra);
 
-export function relogio(segundos) {
-  const s = Math.max(0, Math.ceil(segundos));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
 export function tempoSkill(segundos) {
   const decimos = Math.floor(segundos * 10 + 1e-6);
   const min = Math.floor(decimos / 600);

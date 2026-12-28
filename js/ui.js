@@ -25,18 +25,23 @@ export function avisar(texto) {
 
 // Abre uma janela. `opcoes` é [{ rotulo, valor, classe, validar }].
 // Devolve o valor escolhido, ou null se for fechada com "voltar".
-export function janela(titulo, conteudo, opcoes) {
+// `compacta` põe os botões lado a lado, para sobrar espaço ao conteúdo.
+export function janela(titulo, conteudo, opcoes, compacta = false) {
   return new Promise((resolver) => {
     let resposta = null;
     const dlg = h('dialog', { 'aria-label': titulo },
-      h('h2', {}, titulo),
+      // O foco vai para o título, para não abrir logo o teclado.
+      h('h2', { tabindex: '-1', autofocus: true }, titulo),
       conteudo,
-      h('div', { classe: 'janela-botoes' }, opcoes.map((o) =>
+      h('div', { classe: `janela-botoes ${compacta ? 'compacta' : ''}` }, opcoes.map((o) =>
         h('button', {
           type: 'button',
           classe: 'botao ' + (o.classe || ''),
           onclick: () => {
-            if (o.validar && !o.validar()) return;
+            if (o.validar && !o.validar()) {
+              dlg.querySelector('.erro')?.scrollIntoView({ block: 'center' });
+              return;
+            }
             resposta = o.valor;
             dlg.close();
           },
@@ -50,9 +55,10 @@ export function janela(titulo, conteudo, opcoes) {
 export const formatarNumero = (n) => String(n).replace('.', ',');
 
 // Campo numérico com − e +. Aceita vírgula ou ponto nos decimais.
-export function contador({ rotulo, valor, min = 0, max = 999, passo = 1, decimal = false, casas = 2, aoMudar }) {
+// Com `vazio`, pode ficar sem valor (null) e os botões partem de `inicial`.
+export function contador({ rotulo, valor, min = 0, max = 999, passo = 1, decimal = false, casas = 2, vazio = false, inicial = 0, aoMudar }) {
   let atual = valor;
-  const mostrar = () => { campo.value = formatarNumero(atual); };
+  const mostrar = () => { campo.value = atual === null ? '' : formatarNumero(atual); };
   const mudar = (n) => {
     const escala = decimal ? 10 ** casas : 1;
     atual = Math.min(max, Math.max(min, Math.round(n * escala) / escala));
@@ -66,13 +72,14 @@ export function contador({ rotulo, valor, min = 0, max = 999, passo = 1, decimal
     onfocus: () => campo.select(),
     oninput: () => {
       const texto = campo.value.trim().replace(',', '.');
+      if (texto === '' && vazio) { atual = null; aoMudar(null); return; }
       if (texto !== '' && Number.isFinite(Number(texto))) mudar(Number(texto));
     },
     onblur: mostrar,
   });
   const botao = (sinal, nome) => h('button', {
     type: 'button', 'aria-label': `${nome} ${rotulo}`,
-    onclick: () => { mudar(atual + (sinal === '+' ? passo : -passo)); mostrar(); },
+    onclick: () => { mudar(atual === null ? inicial : atual + (sinal === '+' ? passo : -passo)); mostrar(); },
   }, sinal);
   mostrar();
   return h('div', { classe: 'contador' }, botao('−', 'Diminuir'), campo, botao('+', 'Aumentar'));
@@ -88,6 +95,18 @@ export function opcoes(lista, escolhida, rotulo, aoEscolher) {
     },
   }, texto));
   return h('div', { classe: 'opcoes', role: 'group', 'aria-label': rotulo }, botoes);
+}
+
+export const relogio = (segundos) => {
+  const s = Math.max(0, Math.ceil(segundos));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+const DESCANSOS = [0, 15, 30, 45, 60, 75, 90, 105, 120, 150, 180, 240, 300];
+export function escolhaDescanso(rotulo, valor, aoMudar) {
+  const tempos = [...new Set([...DESCANSOS, valor])].sort((a, b) => a - b);
+  return h('label', { classe: 'botao linha' }, rotulo,
+    h('select', { 'aria-label': `Descanso ${rotulo.toLowerCase()}`, onchange: (e) => aoMudar(Number(e.target.value)) },
+      tempos.map((t) => h('option', { value: String(t), selected: t === valor }, t ? relogio(t) : 'Sem descanso'))));
 }
 
 // Riscos de giz, em grupos de cinco: um por cada série feita.

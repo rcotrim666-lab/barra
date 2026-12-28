@@ -105,16 +105,56 @@ nav a[aria-current] { color: var(--amarelo); border-color: var(--amarelo); }
 }
 [aria-pressed="true"] { background: var(--giz) !important; color: var(--tinta) !important; border-color: var(--giz) !important; }
 
-/* Volume */
-.variantes { padding-left: 28px; font-size: 20px; font-weight: 700; line-height: 1.7; }
-.grelha { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.grelha span {
-  height: 24px; display: grid; place-items: center; border-radius: 4px;
-  background: var(--placa); font-size: 14px; font-weight: 750;
+/* Treinos */
+.campo, select {
+  min-height: 52px; min-width: 0; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--linha); background: var(--placa); color: var(--giz); font: inherit;
 }
-.grelha .feito { background: var(--giz); color: var(--tinta); }
-.grelha .atual { background: transparent; border: 2px solid var(--amarelo); }
-.variante { font-size: 30px; font-weight: 850; letter-spacing: -.02em; text-align: center; margin-top: 8px; }
+.campo { width: 100%; }
+select { min-height: 48px; font-weight: 650; }
+label.linha { padding: 6px 6px 6px 16px; }
+.pilha, .procura, .lista-exercicios { display: grid; gap: 8px; }
+.cartao { display: grid; gap: 12px; padding: 14px 12px; border-radius: 12px; background: var(--placa); }
+.cartao h2, .cartao h3 { margin: 0; overflow-wrap: anywhere; }
+.grupo { box-shadow: inset 4px 0 0 var(--amarelo); padding-left: 16px; }
+.modelo-botoes { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+.exercicio { display: grid; gap: 8px; }
+.exercicio + .exercicio { border-top: 1px solid var(--linha); padding-top: 12px; }
+.setas { display: flex; gap: 6px; flex: none; }
+.acoes { display: flex; gap: 8px; }
+.acoes > * { flex: 1 1 0; padding: 8px; }
+.acoes select { flex-grow: 1.35; padding: 0 0 0 6px; font-size: 15px; }
+.serie { display: grid; grid-template-columns: 14px 54px auto minmax(0, 1fr) 44px; gap: 6px; align-items: center; }
+.serie > span:first-child { color: var(--suave); }
+.serie input, .serie button, .maximo {
+  min-height: 48px; min-width: 0; width: 100%; padding: 4px 8px; border-radius: 8px; text-align: center;
+  border: 1px solid var(--linha); background: transparent; font-size: 15px; font-weight: 650; line-height: 1.15;
+}
+.serie input { font-size: 18px; background: var(--fundo); }
+.maximo { display: grid; place-items: center; border-color: transparent; }
+.lista-exercicios button {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left;
+  min-height: 52px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--linha);
+  background: transparent; font-weight: 650;
+}
+.lista-exercicios span:last-child { flex: none; font-size: 15px; }
+
+.nome-treino { font-size: 20px; }
+.progresso { display: grid; gap: 6px; }
+.progresso > div { display: grid; grid-template-columns: 38% 1fr; gap: 8px; align-items: center; font-size: 14px; line-height: 1.15; }
+.blocos { display: flex; flex-wrap: wrap; gap: 4px; }
+.blocos span {
+  flex: 1 0 30px; max-width: 60px; height: 26px; display: grid; place-items: center; border-radius: 4px;
+  background: var(--placa); color: var(--suave); font-weight: 750; border: 2px solid transparent;
+}
+.blocos .feito { background: var(--giz); color: var(--tinta); }
+.blocos .atual { background: transparent; border-color: var(--amarelo); color: var(--giz); }
+.ate-falha { color: var(--amarelo); font-weight: 750; }
+.total-treino strong { display: block; font-size: 34px; line-height: 1.1; }
+.exercicio-feito { display: grid; grid-template-columns: 2fr 3fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--placa-alta); font-size: 15px; }
+.exercicio-feito strong, .exercicio-feito small { display: block; }
+dialog .exercicio-feito { border-color: var(--linha); }
+.variante { font-size: 28px; line-height: 1.1; font-weight: 850; letter-spacing: -.02em; text-align: center; }
 .visor {
   text-align: center; font-size: 96px; line-height: 1; font-weight: 850;
   letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--amarelo);
@@ -125,6 +165,8 @@ nav a[aria-current] { color: var(--amarelo); border-color: var(--amarelo); }
   min-height: 230px; display: grid; place-content: center; gap: 10px;
   border: 0; border-radius: 16px; background: var(--placa);
 }
+.cronometro.baixo { min-height: 120px; }
+.baixo .cronometro-tempo { font-size: 44px; }
 .cronometro-tempo { font-size: 68px; line-height: 1; font-weight: 850; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .cronometro-acao { font-size: 18px; font-weight: 650; }
 .cronometro.preparar { background: var(--giz); color: var(--tinta); }
@@ -187,8 +229,15 @@ dialog {
   border-radius: 16px; background: var(--placa); color: var(--giz);
 }
 dialog::backdrop { background: rgb(0 0 0 / .7); }
-dialog h2 { margin-bottom: 12px; }
-.janela-botoes { display: grid; gap: 10px; margin-top: 20px; }
+dialog h2 { margin-bottom: 12px; outline: none; }
+dialog .opcoes { flex-wrap: wrap; }
+dialog .opcoes button { min-width: 40%; }
+.janela-botoes {
+  display: grid; gap: 10px; margin-top: 12px; padding: 12px 0 20px;
+  position: sticky; bottom: -20px; background: var(--placa);
+}
+.janela-botoes.compacta { grid-template-columns: 1fr 1fr; }
+.compacta .largo { grid-column: 1 / -1; }
 #aviso {
   position: fixed; left: 50%; bottom: calc(var(--nav) + 12px + env(safe-area-inset-bottom));
   width: max-content; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 10px;
