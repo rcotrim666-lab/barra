@@ -53,6 +53,11 @@ export const TIPOS = { corpo: 'Peso corporal', carga: 'Só o peso usado', nada: 
 export const MEDIDAS = { reps: 'Reps', seg: 'Segundos' };
 export const EXTRAS = { nenhum: 'Sem peso', mochila: 'Mochila', colete: 'Colete', haltere: 'Haltere' };
 
+// Exercícios do separador GTG e a que exercício da lista correspondem.
+export const GTG_NO_CATALOGO = {
+  pullups: 'pullup', chinups: 'chinup', muscleups: 'muscleup', flexoes: 'pushup', dips: 'dips-barra',
+};
+
 export const skillDe = (ex) => (Object.hasOwn(CATALOGO, ex) ? CATALOGO[ex].skill : undefined);
 
 export const novaSerie = (medida) => ({

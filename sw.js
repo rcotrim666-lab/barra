@@ -1,7 +1,7 @@
 // Service worker: guarda a app no telemóvel para abrir sem rede.
 // IMPORTANTE: sempre que mudares algum ficheiro da app, aumenta a VERSAO.
 // Sem isso, o telemóvel continua a usar os ficheiros antigos.
-const VERSAO = 3;
+const VERSAO = 4;
 const PREFIXO = 'barra-';
 const CACHE = PREFIXO + VERSAO;
 
@@ -21,6 +21,7 @@ const FICHEIROS = [
   './js/volume.js',
   './js/skills.js',
   './js/peso.js',
+  './js/resumo.js',
   './js/historico.js',
   './icones/icone-192.png',
   './icones/icone-512.png',

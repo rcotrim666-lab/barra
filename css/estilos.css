@@ -74,7 +74,7 @@ nav a[aria-current] { color: var(--amarelo); border-color: var(--amarelo); }
 /* GTG */
 .gtg {
   display: grid; grid-template-columns: 88px 1fr auto; align-items: center; gap: 12px;
-  min-height: 100px; padding: 0 16px 0 0; text-align: left; overflow: hidden;
+  min-height: clamp(76px, calc((100dvh - 270px) / 5), 100px); padding: 0 16px 0 0; text-align: left; overflow: hidden;
   background: var(--placa); border: 0; border-radius: 12px;
 }
 .gtg:active { background: var(--placa-alta); }
@@ -222,6 +222,17 @@ summary::before { content: '+'; width: 24px; font-size: 22px; }
   padding: 10px 0; border-bottom: 1px solid var(--placa-alta);
 }
 .registos small { display: block; color: var(--suave); font-size: 14px; }
+
+.resumo { display: grid; gap: 10px; margin: 8px 0; }
+.resumo-total { color: var(--suave); }
+.resumo-total strong { display: block; font-size: 34px; line-height: 1.1; color: var(--giz); }
+.resumo-lista { list-style: none; padding: 0; }
+.resumo-lista li {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 8px 0; border-top: 1px solid var(--placa-alta); font-weight: 650;
+}
+.resumo-lista small { display: block; color: var(--suave); font-size: 14px; font-weight: 400; }
+.resumo-lista strong { font-size: 22px; font-variant-numeric: tabular-nums; }
 
 /* Janelas e avisos */
 dialog {

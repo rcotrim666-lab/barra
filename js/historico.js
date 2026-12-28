@@ -5,6 +5,7 @@ import {
 } from './dados.js';
 import { h, avisar, janela } from './ui.js';
 import { lerTreinoFeito, totalItem, totalTreino, textoTotal, textoSeries } from './carga.js';
+import { resumoReps } from './resumo.js';
 import { tempoSkill } from './temporizador.js';
 
 let mes = null; // primeiro dia do mês visível
@@ -24,6 +25,7 @@ export function mostrar(ecra) {
   const redesenhar = () => mostrar(ecra);
   ecra.replaceChildren(
     calendario(redesenhar),
+    resumoReps(dia, mes, redesenhar),
     h('h2', {}, maiuscula(porExtenso(dia))),
     listaDoDia(redesenhar),
     h('h2', {}, 'Cópia de segurança'),

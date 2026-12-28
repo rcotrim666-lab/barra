@@ -9,6 +9,7 @@ const VERSAO = 1;
 
 export const EXERCICIOS = {
   pullups: { nome: 'Pull-ups', qtd: 2 },
+  chinups: { nome: 'Chin-ups', qtd: 2 },
   muscleups: { nome: 'Muscle-ups', qtd: 1 },
   flexoes: { nome: 'Flexões', qtd: 30 },
   dips: { nome: 'Dips', qtd: 5 },
@@ -255,8 +256,9 @@ function validar(d) {
     app: CHAVE,
     versao: VERSAO,
     config: {
-      gtg: Object.fromEntries(Object.keys(EXERCICIOS).map((id) =>
-        [id, numero(d.config.gtg[id], 1, 999, 'quantidade', true)])),
+      // Um botão acrescentado depois (ex.: chin-ups) pode faltar em dados antigos.
+      gtg: Object.fromEntries(Object.entries(EXERCICIOS).map(([id, e]) =>
+        [id, tem(d.config.gtg, id) ? numero(d.config.gtg[id], 1, 999, 'quantidade', true) : e.qtd])),
       preparacao: d.config.preparacao === true,
     },
     registos,
@@ -377,12 +379,18 @@ export function lerCopia(texto) {
   let dados;
   try { dados = JSON.parse(texto); } catch { throw new Error('não é um ficheiro JSON'); }
   const novo = validar(dados);
-  return { novo, temPesos: Object.hasOwn(dados, 'pesos'), temModelos: Object.hasOwn(dados, 'modelos') };
+  return {
+    novo,
+    temPesos: Object.hasOwn(dados, 'pesos'),
+    temModelos: Object.hasOwn(dados, 'modelos'),
+    gtgEmFalta: Object.keys(EXERCICIOS).filter((id) => !Object.hasOwn(dados.config.gtg, id)),
+  };
 }
 // O que uma cópia antiga ainda não tinha fica como está, em vez de ser apagado.
-export function substituir({ novo, temPesos, temModelos }) {
+export function substituir({ novo, temPesos, temModelos, gtgEmFalta }) {
   const anterior = estado;
   estado = { ...novo };
+  for (const id of gtgEmFalta) estado.config.gtg[id] = anterior.config.gtg[id];
   if (!temPesos) estado.pesos = anterior.pesos;
   if (!temModelos) {
     for (const campo of ['modelos', 'exercicios', 'percentagens', 'edicao']) estado[campo] = anterior[campo];
